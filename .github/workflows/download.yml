@@ -1,0 +1,34 @@
+name: Download SDXL Upscaler
+
+on:
+  workflow_dispatch:
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v3
+
+    - name: Install git-lfs
+      run: |
+        sudo apt-get update
+        sudo apt-get install git-lfs
+        git lfs install
+
+    - name: Clone SDXL Upscaler
+      run: |
+        git clone https://huggingface.co/stabilityai/stable-diffusion-xl-upscaler-4x model
+
+    - name: Zip model
+      run: |
+        sudo apt-get install zip
+        zip -r sdxl_upscaler.zip model
+
+    - name: Upload to Google Drive
+      uses: adityak74/google-drive-upload@v1.0.4
+      with:
+        credentials: ${{ secrets.GDRIVE_CREDENTIALS }}
+        filename: "sdxl_upscaler.zip"
+        folderId: ${{ secrets.GDRIVE_FOLDER_ID }}
